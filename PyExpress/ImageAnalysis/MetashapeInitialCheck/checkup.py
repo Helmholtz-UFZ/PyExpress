@@ -49,7 +49,7 @@ def metashape_initial_check(version_GUI: str,
 
         warnings.warn('Your Metashape API is not activated. '
                       'Only functionalities that do not require a license are available.',
-                    UserWarning, stacklevel=2)
+                      UserWarning, stacklevel=2)
                 
         #input('Continue processing anyway [y,n]?: ')
     
