@@ -4,7 +4,7 @@
 import os
 from setuptools import setup, find_packages
 
-long_description = open('README.md').read() if os.path.exists('README.md') else ''
+long_description = open('README.md', encoding='utf-8').read() if os.path.exists('README.md') else ''
 
 setup(
     name='PyExpress',
@@ -28,7 +28,6 @@ setup(
         exclude=['LICENSES', 'DOCS']
     ),
     install_requires=[
-        'python-abc',
         'influxdb-client',
         'pysftp',
         'opencv-python',
@@ -42,9 +41,11 @@ setup(
         'astral',
         'boto3==1.35.99',
         'jupyter',
-        'notebook'
+        'notebook',
+        'pyyaml',
+        'requests'
     ],
-    python_requires='>=3.9',
+    python_requires='>=3.9,<3.12',
     license_files=("LICENSE.md", "LICENSES/GPL-3.0-or-later.txt"),
     include_package_data=True,
     zip_safe=False,

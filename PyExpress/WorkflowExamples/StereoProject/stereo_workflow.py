@@ -41,7 +41,7 @@ except Exception as e:
 def StereoWorkflow(config_data: dict,
                    prj_dir:     str,
                    img_dir:     str,
-                   config_name: bool=False):
+                   config_name: str):
 
 ###############################################################################
 #####
@@ -63,7 +63,7 @@ def StereoWorkflow(config_data: dict,
         image_format = config_data['input']['image']['format']['raw']
         
     for cam in camSetup:
-        StereoProject.addPhotosToChunk(image_dir    = f'{img_dir}\\{cam}', 
+        StereoProject.addPhotosToChunk(image_dir    = os.path.join(img_dir, str(cam)), 
                                        file_format  = image_format, 
                                        layout       = ms.MultiframeLayout,
                                        save_project = (True, StereoProject.chunk.label))

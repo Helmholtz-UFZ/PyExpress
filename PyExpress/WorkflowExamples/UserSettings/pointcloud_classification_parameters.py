@@ -166,7 +166,7 @@ class Parameters():
             
             '''specific for crops/croplands such as meadow, grassland, corn'''
             
-            def __init__(self):
+            def __init__(self, paramSet=None):
                 pass
                 
         class test():
@@ -177,7 +177,7 @@ class Parameters():
                     self.max_angle      = getattr(self, 'testSet')(paramSet[1]).max_angle
                     self.max_dist       = getattr(self, 'testSet')(paramSet[1]).max_distance
                     self.cell_size      = getattr(self, 'testSet')(paramSet[1]).cell_size
-                    self.erosion_radius = getattr(self, paramSet[1])().erosion_radius
+                    self.erosion_radius = getattr(self, 'testSet')(paramSet[1]).erosion_radius
                 
                 else:
                     self.max_angle      = 15    # default

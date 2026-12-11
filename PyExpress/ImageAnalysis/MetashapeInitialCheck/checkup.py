@@ -43,11 +43,15 @@ def metashape_initial_check(version_GUI: str,
         input('Continue processing anyway [y,n]?: ')
 
     if Metashape.app.activated == False:
-        warnings.warn('Your Metashape API is not activated yet. This will cause errors.'
-                      'Please copy the Metashape license file to your working directory.',
-                      UserWarning, stacklevel=2)    
+        #warnings.warn('Your Metashape API is not activated yet. This will cause errors.'
+        #              'Please copy the Metashape license file to your working directory.',
+        #              UserWarning, stacklevel=2)    
+
+        warnings.warn('Your Metashape API is not activated. '
+                      'Only functionalities that do not require a license are available.',
+                    UserWarning, stacklevel=2)
                 
-        input('Continue processing anyway [y,n]?: ')
+        #input('Continue processing anyway [y,n]?: ')
     
     print(f'Metashape features: Version API: {Metashape.app.version}\n'
           f"{' ' * 20}Version GUI: {version_GUI}\n"
@@ -63,4 +67,4 @@ def metashape_initial_check(version_GUI: str,
         numDevices               = 2**len(Metashape.app.enumGPUDevices())-1
         Metashape.app.gpu_mask   = numDevices
     else:
-        Metashape.app.gpu_mask   = -1
+        Metashape.app.gpu_mask   = 0 #-1

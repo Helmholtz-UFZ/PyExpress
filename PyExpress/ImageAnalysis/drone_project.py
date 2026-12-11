@@ -31,7 +31,7 @@ class DroneProject(_MetashapeProject):
         super().__init__(config_data, project_dir, image_dir, config_name)
 
     
-    def _setVegetationIndex(self, vegetation_index: list()):
+    def _setVegetationIndex(self, vegetation_index: list):
         
         '''
         Adds a vegetation index to the multispectral Metashape project, defining how the raster band color information should be processed.
@@ -48,7 +48,7 @@ class DroneProject(_MetashapeProject):
             self.vegetation_index = vegetation_index
 
 
-    def _setVegetationIndexRange(self, index_range: list(), auto_range=False):
+    def _setVegetationIndexRange(self, index_range: tuple, auto_range=False):
 
         '''
         Sets raster transformation range for a designated raster, e.g. DEM or orthomosaic.
@@ -64,7 +64,7 @@ class DroneProject(_MetashapeProject):
             self.chunk.raster_transform.range = index_range
             
             
-    def _setVegetationIndexPalette(self, index_palette: dict()):
+    def _setVegetationIndexPalette(self, index_palette: dict):
         
         '''
         Sets raster transformation palette for a designated raster, e.g. DEM or orthomosaic.

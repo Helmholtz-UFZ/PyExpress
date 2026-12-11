@@ -100,8 +100,10 @@ def OrchardWorkflow(config_data: dict,
 ##### (2) match photos
     if data_type == "RGB":
         detail_level = 1; key_points = 40000; tie_points = 4000
-    if data_type == "IR":
+    elif data_type == "IR":
         detail_level = 0; key_points = 10000; tie_points = 2000
+    else:
+        raise ValueError(f'Unsupported sensor type: {data_type}')
 
     MultiProject = ppp.matchPhotos(project                = MultiProject,
                                    downscale              = detail_level,

@@ -26,7 +26,7 @@ def convert_JSON_to_YAML(source_path: str, save_path: str, directory=False, recu
     
     if not directory:
         data  = open_parameters(source_path)
-        name_ = os.path.basename(source_path).replace('json', 'yaml')
+        name_ = os.path.splitext(os.path.basename(source_path))[0] + '.yaml'
         dest_ = os.path.join(save_path, name_)
         adm.Local.create_directory(dir_path=os.path.dirname(dest_))
 
@@ -37,8 +37,9 @@ def convert_JSON_to_YAML(source_path: str, save_path: str, directory=False, recu
         fileList = get_filelist(file_dir=source_path, ext='.json', recursive=recursive)
         
         for file in fileList:
-            data  = open_parameters(file)
-            dest_ = file.replace(source_path, save_path).replace('.json', '.yaml')            
+            data     = open_parameters(file)
+            rel_path = os.path.relpath(file, source_path)
+            dest_    = os.path.join(save_path, os.path.splitext(rel_path)[0] + '.yaml')
             adm.Local.create_directory(dir_path=os.path.dirname(dest_))            
             
             with open(dest_, 'w') as ff:
@@ -62,7 +63,7 @@ def convert_YAML_to_JSON(source_path: str, save_path: str, directory=False, recu
     
     if not directory:            
         data  = open_parameters(source_path)
-        name_ = os.path.basename(source_path).replace('.yaml', '.json')
+        name_ = os.path.splitext(os.path.basename(source_path))[0] + '.json'
         dest_ = os.path.join(save_path, name_)
         adm.Local.create_directory(os.path.dirname(dest_))
         
@@ -73,8 +74,9 @@ def convert_YAML_to_JSON(source_path: str, save_path: str, directory=False, recu
         fileList  = get_filelist(file_dir=source_path, ext='.yaml', recursive=recursive)
         
         for file in fileList:
-            data  = open_parameters(file)
-            dest_ = file.replace(source_path, save_path).replace('.yaml', '.json')
+            data     = open_parameters(file)
+            rel_path = os.path.relpath(file, source_path)
+            dest_    = os.path.join(save_path, os.path.splitext(rel_path)[0] + '.json')
             adm.Local.create_directory(os.path.dirname(dest_))
             
             with open(dest_, 'w') as ff:
@@ -124,13 +126,13 @@ def get_filelist(file_dir: str, ext: str, recursive=False):
         filepath = os.path.normpath(os.path.join(file_dir, '**', '*'))
         filelist = glob.glob(filepath, recursive=True)
         
-        return [f for f in filelist if f.lower().endswith(ext.lower())]
+        return [f for f in filelist if os.path.isfile(f) and f.lower().endswith(ext.lower())]
     
     if recursive == False:
         filepath = os.path.normpath(os.path.join(file_dir, '*'))
         filelist = glob.glob(filepath, recursive=False)
         
-        return [f for f in filelist if f.lower().endswith(ext.lower())]
+        return [f for f in filelist if os.path.isfile(f) and f.lower().endswith(ext.lower())]
 
 def filter_filelist_by_string(filelist: list, string_filter: str):
     
@@ -171,7 +173,7 @@ def filter_filelist_by_stringlist(filelist: list, list_filter: list):
 
     if list_filter[0] == 'OR':
         filtOBJ = []
-        for item in filelist[1]:
+        for item in list_filter[1]:
             filtOBJ.extend([file for file in filelist if item in file])
             
     return filtOBJ
@@ -220,7 +222,7 @@ def transfer_images(config_data: dict, dest_dir: str, recursive=True):
     
     adm.Local.remove_directory(dir_path=dest_dir)
     
-    if not source in ['aws', 'nextcloud', 'local', 'minio']:
+    if not source in ['aws', 'nextcloud', 'local', 'minio', 'quantum']:
         raise NameError(f'"{source}" is an unknown image location.')
 
     # console logging

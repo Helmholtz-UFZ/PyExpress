@@ -57,8 +57,10 @@ class _MetashapeProject(ABC):
         self.vegetation_index    = 'B1'
         self.image_format_raw    = self.config.input.image.format.raw
         self.image_format_conv   = ''
-        if self.config.input.image.format.conv[0] == 'True':
-            self.img_format_conv = self.config.input.image.format.conv[1]
+        
+        conv = getattr(self.config.input.image.format, 'conv', [False])
+        if conv[0] == 'True':
+            self.image_format_conv = conv[1]
         
         # creates/deletes/overwrites a metashape projectID directory structure
         if self.project_status == 'new':
@@ -77,8 +79,8 @@ class _MetashapeProject(ABC):
             self.logging(f'Created projectID: {self.project_ID}')
 
         elif self.project_status == 'existing':
-            self.export_dir = f'{self.export_dir}\\{self.project_ID}'
-            self.log_dir    = f'{self.log_dir}\\{self.project_ID}'
+            self.export_dir = os.path.join(self.export_dir, self.project_ID)
+            self.log_dir    = os.path.join(self.log_dir, self.project_ID)
 
             self.doc         = Metashape.Document()
             self.read_only   = self.config.metashape.document.read_only
@@ -126,10 +128,9 @@ class _MetashapeProject(ABC):
         if self.extensive_logging == False:
             return
         
-        if not os.path.exists(self.log_dir):
-            os.mkdir(self.log_dir)
+        os.makedirs(self.log_dir, exist_ok=True)
 
-        logfile = open(self.log_dir + "/process_log.txt", "a")
+        logfile = open(os.path.join(self.log_dir, "process_log.txt"), "a")
         logfile.write(time.strftime("%d.%m.%Y %H:%M:%S ") + msg + "\n")
         logfile.close()
 
@@ -151,7 +152,7 @@ class _MetashapeProject(ABC):
         if os.path.dirname(path) == self.export_dir:
             dirname         = os.path.dirname(path)
             basename        = os.path.basename(path).split('.')[0]            
-            makeDir         = f'{dirname}\\{basename}'
+            makeDir         = os.path.join(dirname, basename)
             self.export_dir = makeDir
             self.log_dir    = makeDir
         
@@ -179,10 +180,10 @@ class _MetashapeProject(ABC):
         
         for root, dirs, files in os.walk(path, topdown=False):
             for name in files:
-                if projectID in name:
+                if name == projectID + '.psx':
                     os.remove(os.path.join(root, name))
             for name in dirs:
-                if projectID in name:
+                if name in (projectID, projectID + '.files'):
                     shutil.rmtree(os.path.join(root, name))
 
 
@@ -200,11 +201,11 @@ class _MetashapeProject(ABC):
         '''
 
         if path == self.save_dir:
-            _path  = f'{path}\\{projectID}.psx'
+            _path  = os.path.join(path, projectID+'.psx')
             exists = self._create_directory(_path)
-        
+
         if path == self.export_dir:
-            _path  = f'{path}\\{projectID}'
+            _path  = os.path.join(path, projectID)
             exists = self._create_directory(_path)
 
         if exists == True:
@@ -293,18 +294,20 @@ class _MetashapeProject(ABC):
             config_data: content of the project configuration file
         '''
 
-        # Adding reflectance panel path: file where reflectance panel specifications are store
-        if config_data['input']['reflectance']['reflectancepanel_path']:
-            self.reflect_panel_path = config_data['input']['reflectance']['reflectancepanel_path']
-            
-        # Adding GCP path: file where GCP reference locations are stored
-        if config_data['input']['marker_reference']['reference_path']:
-            self.GCP_path           = config_data['input']['marker_reference']['reference_path']
-         
-        # Adding marker projection path
-        if config_data['input']['marker_reference']['projections_path']:
-            self.marker_proj_path   = config_data['input']['marker_reference']['projections_path']
+        reflectance      = config_data['input'].get('reflectance', {})
+        marker_reference = config_data['input'].get('marker_reference', {})
 
+        # Adding reflectance panel path: file where reflectance panel specifications are stored
+        if reflectance.get('reflectancepanel_path'):
+            self.reflect_panel_path = reflectance['reflectancepanel_path']
+
+        # Adding GCP path: file where GCP reference locations are stored
+        if marker_reference.get('reference_path'):
+            self.GCP_path = marker_reference['reference_path']
+
+        # Adding marker projection path
+        if marker_reference.get('projections_path'):
+            self.marker_proj_path = marker_reference['projections_path']
 
     # SAVE METASHAPE DOCUMENT
 
@@ -322,12 +325,12 @@ class _MetashapeProject(ABC):
 
         if self._save_count==0:
             if hasattr(self, 'project_ID'):
-                self.doc.save(f'{self.save_dir}\\{self.project_ID}.psx')
+                self.doc.save(os.path.join(self.save_dir, self.project_ID+'.psx'))
                 self.chunk = self.doc.chunks[active_chunk]
 
             elif not hasattr(self, 'project_ID'):
                 timestring = time.strftime('%d.%m.%Y_%Hhh%Mmm', time.localtime(time.time()))
-                self.doc.save(f'{self.save_dir}\\{timestring}.psx')
+                self.doc.save(os.path.join(self.save_dir, timestring+'.psx'))
                 self.chunk = self.doc.chunks[active_chunk]
 
             self._save_count += 1
@@ -357,11 +360,11 @@ class _MetashapeProject(ABC):
         '''
 
         listOfFiles      = list()
-        
+
         for (dirpath, dirnames, filenames) in os.walk(image_dir):
             for filename in filenames:
-                if filename.lower().endswith(file_format.lower()):
-                    listOfFiles.append(os.path.normpath(f'{image_dir}\\{filename}'))
+                if filename.lower().endswith('.' + file_format.lower()):
+                    listOfFiles.append(os.path.join(dirpath, filename))
 
         if not listOfFiles:
             self.logging(f'ERROR: No {file_format} files found in image_dir directory.')

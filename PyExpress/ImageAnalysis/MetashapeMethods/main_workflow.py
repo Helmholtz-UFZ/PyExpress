@@ -338,7 +338,7 @@ def buildDem(project:      object,
 
     # print workflow step and log parameters of DEM generation
     print('Metashape workflow: (7) generating DEM')
-    project.logging(f'Building 3D Model:\n{arguments_string}')
+    project.logging(f'Building DEM:\n{arguments_string}')
 
     # build the DEM
     project.chunk.buildDem(**kwargs)
@@ -412,7 +412,7 @@ def buildUV(project:      object,
 # 8. BUILD ORTHO PHOTOS
 
 def buildOrthoProjection(project:      object,
-                         coord_system:     object,
+                         coord_system: object = None,
                          save_project: tuple = (False, ''),
                          **kwargs):
     

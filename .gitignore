@@ -36,3 +36,6 @@ dist/
 # environments
 venv*/
 **/.*
+
+# for now: pyproject.toml
+pyproject.toml

@@ -4,7 +4,8 @@
 import glob, os, shutil
 
 class Local():
-        
+    
+    @staticmethod
     def get_filelist(file_dir: str, ext='', recursive=False, full_dir=False):
         
         '''
@@ -27,7 +28,7 @@ class Local():
             if full_dir == True:
                 return [f for f in filelist if os.path.isfile(f)]
             if full_dir == False:
-                return [f for f in filelist if f.lower().endswith(ext.lower())]
+                return [f for f in filelist if os.path.isfile(f) and f.lower().endswith(ext.lower())]
         
         if recursive == False:
             filepath = os.path.normpath(os.path.join(file_dir, '*'))
@@ -36,8 +37,9 @@ class Local():
             if full_dir == True:
                 return [f for f in filelist if os.path.isfile(f)]
             if full_dir == False:
-                return [f for f in filelist if f.lower().endswith(ext.lower())]
+                return [f for f in filelist if os.path.isfile(f) and f.lower().endswith(ext.lower())]
     
+    @staticmethod
     def move_directory(source_path: str, target_path: str):
         
         '''
@@ -64,6 +66,8 @@ class Local():
             target_path: full path to the destination directory
         '''
         
+        os.makedirs(target_path, exist_ok=True)
+
         file_dest_path = os.path.join(target_path, os.path.basename(source_path))
         
         if os.path.exists(file_dest_path):
@@ -71,6 +75,7 @@ class Local():
             
         shutil.move(source_path, target_path)
     
+    @staticmethod
     def move_filelist(file_list: list, target_path: str):
         
         '''
@@ -84,6 +89,7 @@ class Local():
         for file in file_list:
             Local.move_file(source_path=file, target_path=target_path)
     
+    @staticmethod
     def copy_directory(source_path: str, target_path: str):
         
         '''
@@ -107,8 +113,10 @@ class Local():
             target_path: destination directory, where the file will be saved
         '''        
         
+        os.makedirs(target_path, exist_ok=True)
         shutil.copy(source_path, target_path)
     
+    @staticmethod
     def copy_filelist(file_list: list, target_path: str):
         
         '''
@@ -135,6 +143,7 @@ class Local():
         if os.path.exists(file_path):
             os.remove(file_path)
     
+    @staticmethod
     def remove_filelist(file_list: list):
     
         '''
@@ -147,6 +156,7 @@ class Local():
         for file in file_list:
             Local.remove_file(file)
     
+    @staticmethod
     def remove_directory(dir_path: str):
         
         '''
@@ -158,6 +168,7 @@ class Local():
         
         shutil.rmtree(dir_path, ignore_errors=True)
     
+    @staticmethod
     def create_directory(dir_path: str):
         
         '''

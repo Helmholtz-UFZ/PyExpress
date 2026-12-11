@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025 Helmholtz-Zentrum für Umweltforschung GmbH - UFZ
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import os
+import os, posixpath
 from   minio import Minio
 import PyExpress.DataManagement as adm
 import PyExpress.UtilityTools   as hlp
@@ -55,7 +55,7 @@ class MinIO():
         if self.conn_info.lower() == 'url':
             endpoint = self.url
         else:
-            endpoint = ':'.join([self.server, self.port_API])
+            endpoint = f'{self.server}:{self.port_API}'
             
         client = Minio(endpoint=endpoint, access_key=self.acc_key, 
                        secret_key=self.sec_key, secure=True)
@@ -64,7 +64,7 @@ class MinIO():
 
 
     def get_objectlist(self, client: object, bucket: str, prefix=None, recursive=True,
-                        string_filter=[False,''], list_filter=[False, 'AND', list()]):
+                       string_filter=[False,''], list_filter=[False, 'AND', list()]):
         
         ''' 
         Lists objects/files in a specified MinIO bucket. 
@@ -83,7 +83,7 @@ class MinIO():
             Filtered list of minIO file paths
         '''
         
-        objects = client.list_objects(bucket_name=self.bucket, prefix=self.prefix, recursive=True)
+        objects = client.list_objects(bucket_name=bucket, prefix=prefix, recursive=recursive)
         objects = [obj.object_name for obj in objects]
         
         if string_filter[0] == False and list_filter[0] == False:
@@ -156,22 +156,23 @@ class MinIO():
         
         *args:
             as_path: [True, False]
-                True - creates a path from the MinIO filepath with '_' as the separator\n
-                False - creates the exact directory structure as in the MinIO bucket
+                True  - creates the exact directory structure as in the MinIO bucket\n
+                False - creates a filename from the last directory and filename
+                        of the MinIO filepath with '_' as the separator
             
         '''
+
+        file_norm = file.replace('\\', '/')
         
         for file in self.filelist:
             
-            file_norm   = os.path.normpath(file)
-            
             if as_path == False:
-                file_prefix = file_norm.split(os.sep)[-2]
-                file_suffix = file_norm.split(os.sep)[-1]
-                filename    = f'{file_prefix}_{file_suffix}'
+                file_prefix = posixpath.basename(posixpath.dirname(file))
+                file_suffix = posixpath.basename(file)
+                filename    = f'{file_prefix}_{file_suffix}' if file_prefix else file_suffix
 
             if as_path == True:
-                filename = file
+                filename = os.path.join(*file_norm.split('/'))
             
             destination = os.path.join(self.temp_dir, filename)
             
@@ -190,15 +191,13 @@ class MinIO():
             directory: name of target directory, created dynamically
         '''
         
-        directory = os.path.normpath(f'/{directory}')
         directory = directory.replace('\\', '/')
-        
+        directory = posixpath.normpath(f'/{directory}').lstrip('/')
+
         for file in filelist:
-            
+
             path = os.path.normpath(file)
-            path = path.replace('\\', '/')
-            
-            obj  = f'{directory}/{os.path.basename(path)}'
+            obj  = posixpath.join(directory, os.path.basename(path))
             
             self.client.fput_object(bucket_name = self.bucket, 
                                     object_name = obj, 

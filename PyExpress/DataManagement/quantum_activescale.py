@@ -8,7 +8,7 @@
 #
 # pip install boto3==1.35.* python-dotenv==1.1.* requests==2.32.*
 
-import os, sys
+import os, sys, posixpath
 import yaml, json
 import requests, boto3
 from   botocore.exceptions import ClientError
@@ -185,7 +185,7 @@ class QuantumActiveScale():
         # objects   = [obj['Key'] for obj in objects]
         
         ### the paginator method creates an iterator listing 1000 objects per page
-        paginator     = self.client.get_paginator('list_objects_v2')
+        paginator     = client.get_paginator('list_objects_v2')
         page_iterator = paginator.paginate(Bucket=bucket, Prefix=prefix)
         objects       = []
         
@@ -193,11 +193,11 @@ class QuantumActiveScale():
             if 'Contents' in page:
                 objects.extend([obj['Key'] for obj in page['Contents']])        
         
-        if self.str_filter[0] == False and self.list_filter[0] == False:
+        if string_filter[0] == False and list_filter[0] == False:
             filtOBJ = objects
             
-        if self.str_filter[0] == True and self.list_filter[0] == False:
-            filtOBJ = self.filter_filelist_by_string(filelist=objects, string_filter=self.str_filter[1])
+        if string_filter[0] == True and list_filter[0] == False:
+            filtOBJ = self.filter_filelist_by_string(filelist=objects, string_filter=string_filter[1])
         
         if string_filter[0] == False and list_filter[0] == True:
             filtOBJ = self.filter_filelist_by_stringlist(filelist=objects, list_filter=list_filter[1:])
@@ -262,23 +262,24 @@ class QuantumActiveScale():
         
         *args:
             as_path: [True, False]
-                True  - creates a path from the QAS filepath with '_' as the separator\n
-                False - creates the exact directory structure as in the QAS bucket\n
+                True  - creates the exact directory structure as in the QAS bucket\n
+                False - creates a filename from the last directory and filename
+                        of the QAS filepath with '_' as the separator\n
             max_workers: number of parallel threads (default = 5)
             
         '''
 
         def _download_single_file(file):
             
-            file_norm   = os.path.normpath(file)
-            
+            file_norm = os.path.normpath(file.replace('\\', '/'))
+
             if as_path == False:
-                file_prefix = file_norm.split(os.sep)[-2]
-                file_suffix = file_norm.split(os.sep)[-1]
-                filename    = f'{file_prefix}_{file_suffix}'
+                file_prefix = os.path.basename(os.path.dirname(file_norm))
+                file_suffix = os.path.basename(file_norm)
+                filename    = f'{file_prefix}_{file_suffix}' if file_prefix else file_suffix
 
             if as_path == True:
-                filename = file
+                filename = file_norm
             
             destination = os.path.join(self.temp_dir, filename)
             
@@ -302,7 +303,7 @@ class QuantumActiveScale():
                                       Filename = destination)
 
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            executor.map(_download_single_file, self.filelist)            
+            list(executor.map(_download_single_file, self.filelist))           
             
     def download_fileobject(self, as_path=False, max_workers=5):
 
@@ -312,23 +313,24 @@ class QuantumActiveScale():
         
         *args:
             as_path: [True, False]
-                True - creates a path from the QAS filepath with '_' as the separator\n
-                False - creates the exact directory structure as in the QAS bucket\n
+                True  - creates the exact directory structure as in the QAS bucket\n
+                False - creates a filename from the last directory and filename
+                        of the QAS filepath with '_' as the separator\n
             max_workers: number of parallel threads (default = 5)
             
         '''
   
         def _download_single_file(file):
             
-            file_norm   = os.path.normpath(file)
-            
+            file_norm = os.path.normpath(file.replace('\\', '/'))
+
             if as_path == False:
-                file_prefix = file_norm.split(os.sep)[-2]
-                file_suffix = file_norm.split(os.sep)[-1]
-                filename    = f'{file_prefix}_{file_suffix}'
+                file_prefix = os.path.basename(os.path.dirname(file_norm))
+                file_suffix = os.path.basename(file_norm)
+                filename    = f'{file_prefix}_{file_suffix}' if file_prefix else file_suffix
 
             if as_path == True:
-                filename = file
+                filename = file_norm
             
             destination = os.path.join(self.temp_dir, filename)
             
@@ -353,7 +355,7 @@ class QuantumActiveScale():
                                              Fileobj = f_object)
         
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            executor.map(_download_single_file, self.filelist)
+            list(executor.map(_download_single_file, self.filelist))
         
     def upload_to_qas_s3(self, filelist: list, directory: str):
         
@@ -365,17 +367,14 @@ class QuantumActiveScale():
             directory: name of target directory, created dynamically
         '''
         
-        directory = os.path.normpath(f'{directory}')
-        directory = directory.replace('\\', '/')
-        
+        directory = posixpath.normpath(directory.replace('\\', '/'))
+
         for file in filelist:
-            
+
             path = os.path.normpath(file)
-            path = path.replace('\\', '/')
-            
-            obj  = f'{directory}/{os.path.basename(path)}'
-            
-            self.client.upload_file(Filename = file,
+            obj  = posixpath.join(directory, os.path.basename(path))
+
+            self.client.upload_file(Filename = path,
                                     Bucket   = self.bucket_name,
                                     Key      = obj)
         

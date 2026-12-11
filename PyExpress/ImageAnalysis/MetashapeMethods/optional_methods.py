@@ -166,15 +166,15 @@ class Export():
         if export_csv == True:
             data          = []
 
-            savepath_1    = f'{project.export_dir}\\{project.chunk.label}'
-            export_path_1 = f'{savepath_1}\\marker_projections.csv'
+            savepath_1    = os.path.join(project.export_dir, project.chunk.label)
+            export_path_1 = os.path.join(savepath_1, 'marker_projections.csv')
                         
             savepath_2    = os.path.normpath(project.config.input.marker_reference.exp_marker_path)
             # saveID        = project.project_dir.split('\\')[-2]
-            filename      = os.path.basename(savepath_2).split('.')[0]
+            filename      = os.path.splitext(os.path.basename(savepath_2))[0]
             dirname       = os.path.dirname(savepath_2)
             # export_path_2 = f'{savepath_2}\\{saveID}_marker_projections.csv'
-            export_path_2 = f'{dirname}\\{filename}.csv'
+            export_path_2 = os.path.join(dirname, f'{filename}.csv')
             
             os.makedirs(savepath_1, exist_ok=True)
             os.makedirs(dirname, exist_ok=True)
@@ -195,19 +195,19 @@ class Export():
             export_path = kwargs.pop('path', None)
             
             if export_path == None:
-                export_path = f'{project.export_dir}\\{project.chunk.label}'        
+                export_path = os.path.join(project.export_dir, project.chunk.label)       
                 os.makedirs(export_path, exist_ok=True)
-                export_path = f'{export_path}\\marker_projections.xml'
+                export_path = os.path.join(export_path, 'marker_projections.xml')
             
             project.chunk.exportMarkers(path=export_path, **kwargs)
             
             if export_format == 'both' and project.config.input.marker_reference.set_marker_manu == True:
                 savepath_2    = os.path.normpath(project.config.input.marker_reference.exp_marker_path)
                 # saveID        = project.project_dir.split('\\')[-2]
-                filename      = os.path.basename(savepath_2).split('.')[0]
+                filename      = os.path.splitext(os.path.basename(savepath_2))[0]
                 dirname       = os.path.dirname(savepath_2)
                 # export_path_2 = f'{savepath_2}\\{saveID}_marker_projections.xml' 
-                export_path_2 = f'{dirname}\\{filename}.xml' 
+                export_path_2 = os.path.join(dirname, f'{filename}.xml')
                 
                 project.chunk.exportMarkers(path=export_path_2)
 
@@ -232,10 +232,10 @@ class Export():
         format_  = kwargs.get('format', Metashape.ModelFormatOBJ)
         extens_  = str(format_).split('.')[-1].split('Format')[-1]
         
-        savepath = f'{project.export_dir}\\{project.chunk.label}'        
+        savepath = os.path.join(project.export_dir, project.chunk.label) 
         os.makedirs(savepath, exist_ok=True)        
         
-        project.chunk.exportCameras(path=f'{savepath}\\cameras.{extens_.lower()}', **kwargs)
+        project.chunk.exportCameras(path=os.path.join(savepath, f'cameras.{extens_.lower()}'), **kwargs)
 
         # process logging and console output
         print('Metashape workflow: (OPT) exporting cameras')            
@@ -263,7 +263,7 @@ class Export():
             --> class Metashape.Chunk.exportTiledModel
         '''
 
-        savepath = f'{project.export_dir}\\{project.chunk.label}'
+        savepath = os.path.join(project.export_dir, project.chunk.label)
         os.makedirs(savepath, exist_ok=True)
                     
         format_  = kwargs.get('format', Metashape.ModelFormatOBJ)       # dummy
@@ -272,23 +272,23 @@ class Export():
         for i, frame in enumerate(project.chunk.frames):
             
             if project.stereo_RGB == True or project.stereo_IR == True:
-                savepath_ = f'{savepath}\\tiled_models'
-                os.makedirs(savepath, exist_ok=True)
+                savepath_ = os.path.join(savepath, 'tiled_models')
+                os.makedirs(savepath_, exist_ok=True)
                 
                 name     = frame.cameras[0].photo.path            
                 if pattern != '' and string == '':
                     name     = hlp.extract_date_stamps([name], pattern=pattern)
-                    savename = f'{savepath_}\\{name[0]}'
+                    savename = os.path.join(savepath_, name[0])
                 elif pattern == '' and string != '':
-                    savename = f'{savepath_}\\{string}_{i}'
+                    savename = os.path.join(savepath_, f'{string}_{i}')
                 elif pattern != '' and string != '':
                     name     = hlp.extract_date_stamps([name], pattern=pattern)
-                    savename = f'{savepath_}\\{name[0]}_{string}'
+                    savename = os.path.join(savepath_, f'{name[0]}_{string}')
                 else:
-                    name     = os.path.basename(name).split('.')[0]
-                    savename = f'{savepath_}\\{name}'
+                    name     = os.path.splitext(os.path.basename(name))[0]
+                    savename = os.path.join(savepath_, name)
             else:
-                savename = f'{savepath}\\tiled_model'            
+                savename = os.path.join(savepath, f'tiled_model_{string}' if string else 'tiled_model')  
             
             frame.exportTiledModel(path=f'{savename}.{extens_.lower()}', **kwargs)
 
@@ -318,7 +318,7 @@ class Export():
             --> class Metashape.Chunk.exportModel
         '''
 
-        savepath = f'{project.export_dir}\\{project.chunk.label}'
+        savepath = os.path.join(project.export_dir, project.chunk.label)
         os.makedirs(savepath, exist_ok=True)
         
         format_  = kwargs.get('format', Metashape.ModelFormatOBJ)       # dummy
@@ -327,23 +327,23 @@ class Export():
         for i, frame in enumerate(project.chunk.frames):
             
             if project.stereo_RGB == True or project.stereo_IR == True:
-                savepath_ = f'{savepath}\\3DModels'
-                os.makedirs(savepath, exist_ok=True)
+                savepath_ = os.path.join(savepath, '3DModels')
+                os.makedirs(savepath_, exist_ok=True)
                 
                 name     = frame.cameras[0].photo.path            
                 if pattern != '' and string == '':
                     name     = hlp.extract_date_stamps([name], pattern=pattern)
-                    savename = f'{savepath_}\\{name[0]}'
+                    savename = os.path.join(savepath_, name[0])
                 elif pattern == '' and string != '':
-                    savename = f'{savepath_}\\{string}'
+                    savename = os.path.join(savepath_, string)
                 elif pattern != '' and string != '':
                     name     = hlp.extract_date_stamps([name], pattern=pattern)
-                    savename = f'{savepath_}\\{name[0]}_{string}'
+                    savename = os.path.join(savepath_, f'{name[0]}_{string}')
                 else:
-                    name     = os.path.basename(name).split('.')[0]
-                    savename = f'{savepath_}\\{name}'
+                    name     = os.path.splitext(os.path.basename(name))[0]
+                    savename = os.path.join(savepath_, name)
             else:
-                savename = f'{savepath}\\3DModel'
+                savename = os.path.join(savepath, f'3DModel_{string}' if string else '3DModel')
 
             frame.exportModel(path=f'{savename}.{extens_.lower()}', **kwargs)
             
@@ -374,33 +374,34 @@ class Export():
             --> class Metashape.Chunk.exportRaster
         '''
         
-        savepath = f'{project.export_dir}\\{project.chunk.label}'
+        savepath = os.path.join(project.export_dir, project.chunk.label)
         os.makedirs(savepath, exist_ok=True)
         
-        format_  = kwargs.get('format', Metashape.ImageFormatTIFF)      # dummy
-        extens_  = str(format_).split('.')[-1].split('Format')[-1]
+        format_  = kwargs.get('image_format', Metashape.ImageFormatTIFF)      # dummy
+        extens_  = str(format_).split('.')[-1].split('Format')[-1].lower()
+        extens_  = {'tiff': 'tif', 'jpeg': 'jpg'}.get(extens_, extens_)
         
         # export raster to your export directory from each frame in a chunk
         for i, frame in enumerate(project.chunk.frames):
 
             if project.stereo_RGB == True or project.stereo_IR == True:
-                savepath_ = f'{savepath}\\raster'
-                os.makedirs(savepath, exist_ok=True)
+                savepath_ = os.path.join(savepath, 'raster')
+                os.makedirs(savepath_, exist_ok=True)
                 
                 name     = frame.cameras[0].photo.path            
                 if pattern != '' and string == '':
                     name     = hlp.extract_date_stamps([name], pattern=pattern)
-                    savename = f'{savepath_}\\{export_type}_{name[0]}'
+                    savename = os.path.join(savepath_, f'{export_type}_{name[0]}')
                 elif pattern == '' and string != '':
-                    savename = f'{savepath_}\\{export_type}_{string}'
+                    savename = os.path.join(savepath_, f'{export_type}_{string}')
                 elif pattern != '' and string != '':
                     name     = hlp.extract_date_stamps([name], pattern=pattern)
-                    savename = f'{savepath_}\\{name[0]}_{string}'
+                    savename = os.path.join(savepath_, f'{name[0]}_{string}')
                 else:
-                    name     = os.path.basename(name).split('.')[0]
-                    savename = f'{savepath_}\\{name}'
+                    name     = os.path.splitext(os.path.basename(name))[0]
+                    savename = os.path.join(savepath_, name)
             else:
-                savename = f'{savepath}\\{export_type}'
+                savename = os.path.join(savepath, f'{export_type}_{string}' if string else export_type)
 
             frame.exportRaster(path=f'{savename}.{extens_.lower()}', **kwargs)
 
@@ -423,10 +424,10 @@ class Export():
         '''
         
         # export report to your export directory
-        savepath = f'{project.export_dir}\\{project.chunk.label}'
+        savepath = os.path.join(project.export_dir, project.chunk.label)
         os.makedirs(savepath, exist_ok=True)
         
-        project.chunk.exportReport(path=f'{savepath}\\report.pdf', **kwargs)
+        project.chunk.exportReport(path=os.path.join(savepath, 'report.pdf'), **kwargs)
         
         # process logging and console output
         print('Metashape workflow: (OPT) exporting report')
@@ -454,7 +455,7 @@ class Export():
             --> class Metashape.Chunk.exportPointCloud
         '''       
 
-        savepath = f'{project.export_dir}\\{project.chunk.label}'
+        savepath = os.path.join(project.export_dir, project.chunk.label)
         os.makedirs(savepath, exist_ok=True)
 
         format_  = kwargs.get('format', Metashape.PointCloudFormatOBJ)      # dummy
@@ -463,24 +464,24 @@ class Export():
         for i, frame in enumerate(project.chunk.frames):
             
             if project.stereo_RGB == True or project.stereo_IR == True:
-                savepath_ = f'{savepath}\\point_clouds'
-                os.makedirs(savepath, exist_ok=True)
+                savepath_ = os.path.join(savepath, 'point_clouds')
+                os.makedirs(savepath_, exist_ok=True)
                 
                 name     = frame.cameras[0].photo.path            
                 if pattern != '' and string == '':
                     name     = hlp.extract_date_stamps([name], pattern=pattern)
-                    savename = f'{savepath_}\\{name[0]}'
+                    savename = os.path.join(savepath_, name[0])
                 elif pattern == '' and string != '':
                     name     = string
-                    savename = f'{savepath_}\\{name}'
+                    savename = os.path.join(savepath_, name)
                 elif pattern != '' and string != '':
                     name     = hlp.extract_date_stamps([name], pattern=pattern)
-                    savename = f'{savepath_}\\{name[0]}_{string}'
+                    savename = os.path.join(savepath_, f'{name[0]}_{string}')
                 else:
-                    name     = os.path.basename(name).split('.')[0]
-                    savename = f'{savepath_}\\{name}'
+                    name     = os.path.splitext(os.path.basename(name))[0]
+                    savename = os.path.join(savepath_, name)
             else:
-                savename = f'{savepath}\\point_cloud'
+                savename = os.path.join(savepath, f'point_cloud_{string}' if string else 'point_cloud')
                 
             if str(Metashape.version)[0] == '1':
                 frame.exportPoints(path=f'{savename}.{extens_.lower()}', **kwargs)        
@@ -516,7 +517,7 @@ class Export():
         '''
 
 
-        savepath = f'{project.export_dir}\\{project.chunk.label}'
+        savepath = os.path.join(project.export_dir, project.chunk.label)
         os.makedirs(savepath, exist_ok=True)
 
         extens_  = export_format
@@ -537,25 +538,25 @@ class Export():
         for i, frame in enumerate(project.chunk.frames):
             
             if project.stereo_RGB == True or project.stereo_IR == True:
-                savepath_ = f'{savepath}\\precision_maps'
+                savepath_ = os.path.join(savepath, 'precision_maps')
                 os.makedirs(savepath_, exist_ok=True)
                 
                 name     = frame.cameras[0].photo.path            
                 if pattern != '' and string == '':
                     name     = hlp.extract_date_stamps([name], pattern=pattern)
-                    savename = f'{savepath_}\\{name[0]}'
+                    savename = os.path.join(savepath_, name[0])
                 elif pattern == '' and string != '':
                     name     = string
-                    savename = f'{savepath_}\\{name}'
+                    savename = os.path.join(savepath_, name)
                 elif pattern != '' and string != '':
                     name     = hlp.extract_date_stamps([name], pattern=pattern)
-                    savename = f'{savepath_}\\{name[0]}_{string}'
+                    savename = os.path.join(savepath_, f'{name[0]}_{string}')
                 else:
-                    name     = os.path.basename(name).split('.')[0]
-                    savename = f'{savepath_}\\{name}'
+                    name     = os.path.splitext(os.path.basename(name))[0]
+                    savename = os.path.join(savepath_, name)
 
             else:
-                savename = f'{savepath}\\precision_map'
+                savename = os.path.join(savepath, f'precision_map_{string}' if string else 'precision_map')
                 
             with open(f'{savename}.{extens_.lower()}', 'w') as fid:
                 # define a writer generator and line parameters
@@ -795,7 +796,7 @@ class PointCloud():
             '''
             
             chunk = project.chunk.label           
-            os.makedirs(f'{project.export_dir}\\{chunk}', exist_ok=True)
+            os.makedirs(os.path.join(project.export_dir, chunk), exist_ok=True)
             
             _class = str(point_class).split('.')[-1].lower()
             
@@ -803,13 +804,15 @@ class PointCloud():
                 project.chunk.dense_cloud.removePoints([point_class])
                 project.logging(f'Removing PointClass: {point_class}')
                 if render_preview[0] == True:
-                    project.chunk.dense_cloud.renderPreview().save(path=f'{project.export_dir}/{chunk}/{render_preview[1]}.tiff')
+                    project.chunk.dense_cloud.renderPreview().save(
+                        path=os.path.join(project.export_dir, chunk, f'{render_preview[1]}.tiff'))
                     
             if str(Metashape.version)[0] == '2':
                 project.chunk.point_cloud.removePoints([point_class])
                 project.logging(f'Removing PointClass: {point_class}')
                 if render_preview[0] == True:
-                    project.chunk.point_cloud.renderPreview().save(path=f'{project.export_dir}/{chunk}/{render_preview[1]}.tiff')
+                    project.chunk.point_cloud.renderPreview().save(
+                        path=os.path.join(project.export_dir, chunk, f'{render_preview[1]}.tiff'))
 
             # process logging and console output
             print(f'Metashape workflow: (OPT) filtering point cloud for {_class} points')
