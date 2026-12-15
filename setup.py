@@ -31,7 +31,7 @@ setup(
         'influxdb-client==1.50.0',
         'pysftp==0.2.9',
         'opencv-python==4.13.0.92',
-        'tifffile==2026.6.1',
+        'tifffile==2026.3.3'
         'pandas==3.0.3',
         'seaborn==0.13.2',
         'scikit-learn==1.9.0',

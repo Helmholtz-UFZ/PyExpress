@@ -9,7 +9,7 @@ minio==7.2.20
 astral==3.2
 influxdb-client==1.50.0
 pysftp==0.2.9
-tifffile==2026.6.1
+tifffile==2026.3.3
 boto3==1.43.30
 pyyaml==6.0.3
 requests==2.34.2
